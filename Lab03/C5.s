@@ -194,7 +194,7 @@ _start:
 
 _end:
     
-    movq %rbp, %rsp /* Clean the space for int variables */
+    movq %rbp, %rsp /* Clean the space previously allocated for int variables */
     //Exit
     xorl %ebx, %ebx
     movl $1, %eax
