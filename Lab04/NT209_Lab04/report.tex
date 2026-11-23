@@ -1,0 +1,458 @@
+% !TeX program = xelatex
+% NT209 Lab 4 - Team 2 - UIT (2026)
+% Biên dịch: xelatex -interaction=nonstopmode -halt-on-error report.tex (2 lan)
+\documentclass[11pt,a4paper,oneside]{article}
+\usepackage{fontspec}
+\setmainfont{Noto Serif}
+\setsansfont{Noto Sans}
+\setmonofont[Scale=0.86]{DejaVu Sans Mono}
+\usepackage[top=2.35cm,bottom=2.35cm,left=2.75cm,right=2.25cm,headheight=15pt]{geometry}
+\usepackage{graphicx,xcolor,tikz,calc,amsmath,amssymb,booktabs,array,longtable,tabularx}
+\usepackage{enumitem,needspace,microtype,ragged2e,placeins}
+\usepackage{caption,subcaption}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{fancyhdr,lastpage}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage{bookmark}
+\usetikzlibrary{calc}
+\definecolor{UITBlue}{RGB}{54,109,180}
+\definecolor{UITNavy}{RGB}{25,57,108}
+\definecolor{UITPale}{RGB}{240,245,251}
+\definecolor{UITRule}{RGB}{210,222,236}
+\definecolor{Muted}{RGB}{86,103,124}
+\definecolor{CodeBg}{RGB}{247,249,252}
+\definecolor{CodeGreen}{RGB}{20,115,80}
+\definecolor{CodeOrange}{RGB}{158,88,28}
+\hypersetup{pdftitle={NT209 Lab 4 - Basic Reverse Engineering - Team 2},pdfauthor={Cao Nguyen Bao Chuong; Nguyen Nhat Khoi Nguyen; Luong Cong Tien Son},pdfsubject={Reverse Engineering Basic - UIT}}
+\captionsetup{font=small,labelfont={bf,color=UITNavy},textfont=it}
+\emergencystretch=1em
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.24em}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,leftmargin=1.5em}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,leftmargin=1.7em}
+\renewcommand{\arraystretch}{1.22}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\sffamily\color{UITNavy}}{\thesection.}{0.55em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{UITNavy}}{\thesubsection}{0.55em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\sffamily\color{UITNavy}}{\thesubsubsection}{0.55em}{}
+\titlespacing*{\section}{0pt}{15pt plus 3pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt plus 2pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{9pt}{4pt}
+\lstdefinestyle{common}{
+ backgroundcolor=\color{CodeBg},
+ basicstyle=\ttfamily\footnotesize,
+ keywordstyle=\color{UITNavy}\bfseries,
+ commentstyle=\color{CodeGreen},
+ stringstyle=\color{CodeOrange},
+ numbers=none, frame=single,rulecolor=\color{UITRule},framerule=0.5pt,
+ xleftmargin=1pt,xrightmargin=1pt,framexleftmargin=7pt,framexrightmargin=5pt,
+ framesep=4pt,showstringspaces=false,breaklines=true,breakatwhitespace=false,
+ columns=fullflexible,keepspaces=true,tabsize=4,
+ captionpos=b,aboveskip=8pt,belowskip=7pt
+}
+\lstdefinestyle{asm}{style=common,language={},morekeywords={MOV,PUSH,POP,CALL,RET,CMP,JNZ,JZ,JE,JNE,JMP,LEA,ADD,SUB,TEST,SETZ,MOVZX,MOVSX,AND,SHR,SAR,LEAVE,NOP,JLE},sensitive=true}
+\lstdefinestyle{cpp}{style=common,language=C++,morekeywords={nullptr}}
+\lstdefinestyle{terminal}{style=common,language={},basicstyle=\ttfamily\footnotesize}
+\newtcolorbox{finding}[1][]{colback=UITPale,colframe=UITBlue,boxrule=.55pt,arc=1.2mm,leftrule=3pt,left=10pt,right=9pt,top=7pt,bottom=7pt,breakable,#1}
+\newcommand{\addr}[1]{\texttt{#1}}
+\newcommand{\keyword}[1]{{\sffamily\bfseries\color{UITNavy}#1}}
+\newcommand{\Evidence}[3]{%
+\begin{figure}[!htbp]\centering
+\IfFileExists{screenshots/#1}{\includegraphics[width=.93\linewidth]{screenshots/#1}}{%
+\begin{tcolorbox}[width=.93\linewidth,height=2.5cm,colback=UITPale,colframe=UITRule,boxrule=.55pt,arc=1mm,halign=center,valign=center]
+{\sffamily\bfseries\color{UITNavy} VỊ TRÍ ẢNH MINH CHỨNG}\\[4pt]
+{\footnotesize\ttfamily \detokenize{screenshots/#1}}\\[3pt]
+{\small\color{Muted}Bổ sung ảnh chụp thực tế từ Ghidra / terminal}
+\end{tcolorbox}}
+\caption{#2}\label{#3}\end{figure}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{Muted}NT209 · BASIC REVERSE ENGINEERING}
+\fancyhead[R]{\footnotesize\sffamily\color{Muted}TEAM 02}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{Muted}UIT · Khoa Mạng máy tính và Truyền thông}
+\fancyfoot[R]{\footnotesize\color{Muted}\thepage / \pageref{LastPage}}
+\begin{document}
+% -------------------------------------------------------------------
+% COVER / inspired by SVUIT course-project Word cover
+% -------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+ \draw[color=UITBlue,line width=2.5pt,rounded corners=0pt]
+  ($(current page.north west)+(1.35cm,-1.2cm)$) rectangle
+  ($(current page.south east)+(-1.35cm,1.2cm)$);
+ \draw[color=UITBlue,line width=.55pt]
+  ($(current page.north west)+(1.50cm,-1.35cm)$) rectangle
+  ($(current page.south east)+(-1.50cm,1.35cm)$);
+ \fill[UITBlue] ($(current page.north west)+(1.35cm,-1.2cm)$) rectangle ++(2.25cm,-.12cm);
+ \fill[UITBlue] ($(current page.south east)+(-3.60cm,1.2cm)$) rectangle ++(2.25cm,.12cm);
+\end{tikzpicture}
+\vspace*{.18cm}
+\begin{center}
+ {\sffamily\bfseries\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}\\[5pt]
+ {\sffamily\bfseries\large TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN}\\[5pt]
+ {\sffamily\small KHOA MẠNG MÁY TÍNH VÀ TRUYỀN THÔNG}\\[15pt]
+ \includegraphics[height=8.0cm,keepaspectratio]{assets/Logo_UIT.png}\\[19pt]
+ {\color{UITBlue}\rule{8.4cm}{1.25pt}}\\[18pt]
+ {\sffamily\fontsize{15}{19}\selectfont\bfseries BÁO CÁO THỰC HÀNH}\\[11pt]
+ {\sffamily\fontsize{21}{26}\selectfont\bfseries\color{UITNavy} LAB 4}\\[5pt]
+ {\sffamily\fontsize{17}{22}\selectfont\bfseries\color{UITNavy} KỸ THUẬT DỊCH NGƯỢC CƠ BẢN}\\[9pt]
+ {\sffamily\small\color{Muted}BASIC REVERSE ENGINEERING}\\[20pt]
+ {\color{UITBlue}\rule{8.4cm}{.8pt}}\\[17pt]
+ {\sffamily\large\bfseries Lớp Thực hành: NT209.R11.ANTT.1  }\\[20pt]
+ {\sffamily\bfseries\large NHÓM 2}\\[7pt]
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{7.0cm}}
+\textbf{25520209} & Cao Nguyễn Bảo Chương\\
+\textbf{25521247} & Nguyễn Nhật Khôi Nguyên\\
+\textbf{25521594} & Lương Công Tiến Sơn\\
+\end{tabular}
+\vfill
+ {\sffamily\small Thành phố Hồ Chí Minh, tháng 11 năm 2026}
+\end{center}
+\end{titlepage}
+\pagenumbering{roman}\setcounter{page}{1}
+\tableofcontents\clearpage
+\pagenumbering{arabic}\setcounter{page}{1}
+% -------------------------------------------------------------------
+\section{Tổng quan chương trình}
+\subsection{Mục tiêu và phạm vi}
+Bài thực hành tập trung vào việc phân tích tĩnh file thực thi \texttt{basic-reverse} bằng \textbf{Ghidra}, từ đó khôi phục dữ liệu đầu vào hợp lệ cho ba cơ chế xác thực: passphrase cố định, nhóm số nguyên và cặp username/password. Báo cáo trình bày các đoạn mã Assembly quan trọng ở hai phương thức đầu và phân tích Decompiler đối với phương thức thứ ba.
+\subsection{Thông tin binary và phân rã chức năng}
+\begin{table}[!htbp]\centering\small
+\caption{Thông tin cơ bản của file cần phân tích}\begin{tabularx}{\linewidth}{>{\bfseries}p{3.65cm}X}\toprule
+Thuộc tính & Kết quả \\ \midrule
+Định dạng & ELF 32-bit LSB executable \\
+Kiến trúc & Intel 80386 (x86 / IA-32) \\
+Linking & Dynamically linked; interpreter \texttt{/lib/ld-linux.so.2} \\
+Symbol & Not stripped (giữ lại tên nhiều hàm) \\
+Công cụ phân tích & Ghidra (Listing, Decompiler, Symbol Tree) \\
+\bottomrule\end{tabularx}\end{table}
+
+Hàm \texttt{main()} tại \addr{0x080489FF} hiển thị menu và tiếp nhận lựa chọn. Ba nhánh tương ứng là \texttt{hardCode()} (\addr{0x08048684}), \texttt{numberGroup()} (\addr{0x080486FA}), và \texttt{userpass()} (\addr{0x080487C3}).
+\begin{lstlisting}[style=asm,caption={Điều hướng từ main() tới các hàm xác thực}]
+08048a45  MOV  EAX,[EBP-0x14]
+08048a48  CMP  EAX,0x1
+08048a4b  JNZ  LAB_08048a54
+08048a4d  CALL hardCode
+...
+08048a54  MOV  EAX,[EBP-0x14]
+08048a57  CMP  EAX,0x2
+08048a5a  JNZ  LAB_08048a63
+08048a5c  CALL numberGroup
+...
+08048a63  MOV  EAX,[EBP-0x14]
+08048a66  CMP  EAX,0x3
+08048a69  JNZ  LAB_08048a72
+08048a6b  CALL userpass
+\end{lstlisting}
+Lệnh \texttt{CMP} kiểm tra giá trị lựa chọn; \texttt{JNZ} chuyển sang nhánh kế tiếp nếu không bằng. Khi điều kiện khớp, chương trình gọi hàm xử lý tương ứng bằng \texttt{CALL}. Mã giả tương đương là chuỗi điều kiện \texttt{if/else if} tương ứng với ba lựa chọn.
+\begin{finding}\textbf{Cách tiếp cận:} Với mỗi phương thức, bắt đầu từ vị trí đọc input, truy vết phép tính/so sánh, xác định điều kiện gọi \texttt{success\_X()}, sau đó suy ra input hợp lệ và kiểm chứng khi thực thi binary.\end{finding}
+% -------------------------------------------------------------------
+\clearpage
+\section{Challenge 01 — Hard-coded Password}
+\subsection{Problem}
+Phương thức thứ nhất yêu cầu nhập một passphrase cố định. Mục tiêu là xác định chuỗi cần nhập và giải thích bằng Assembly lý do chương trình chấp nhận chuỗi đó.
+\subsection{Assembly Evidence — Phân tích chức năng}
+\subsubsection{Input}
+\begin{lstlisting}[style=asm,caption={hardCode(): in hướng dẫn và đọc passphrase}]
+08048695  PUSH 0x08048c34
+0804869a  CALL puts
+080486a5  LEA  EAX,[EBP-0x3f0]
+080486ab  PUSH EAX
+080486ac  PUSH 0x08048c5e     ; "%[^\n]"
+080486b1  CALL __isoc99_scanf
+\end{lstlisting}
+Địa chỉ tại \addr{[EBP-0x3F0]} được đưa vào \texttt{EAX} bằng \texttt{LEA} (lấy địa chỉ, không lấy giá trị). Sau đó hai tham số được đẩy lên stack: địa chỉ buffer và chuỗi định dạng \texttt{\%[\^\textbackslash n]}. Lệnh \texttt{CALL \_\_isoc99\_scanf} đọc chuỗi tới trước ký tự xuống dòng.
+\subsubsection{Hàm hardCode()}
+\begin{lstlisting}[style=asm,caption={hardCode(): truyền hai chuỗi, kiểm tra kết quả}]
+080486d3  PUSH 0x08048c88     ; "Grasp all lose all"
+080486d8  LEA  EAX,[EBP-0x3f0]
+080486de  PUSH EAX
+080486df  CALL my_str_cmp
+080486e4  ADD  ESP,0x10
+080486e7  TEST EAX,EAX
+080486e9  JZ   LAB_080486f2
+080486eb  CALL success_1
+080486f0  JMP  LAB_080486f7
+080486f2  CALL failed
+\end{lstlisting}
+Chuỗi cố định tại \addr{0x08048C88} là \texttt{Grasp all lose all}. Chương trình gọi \texttt{my\_str\_cmp(input, constant)} rồi kiểm tra giá trị trả về trong \texttt{EAX}. Tuy nhiên phải phân tích \texttt{my\_str\_cmp()} để xác định chính xác ý nghĩa nhánh \texttt{JZ}.
+\subsubsection{Hàm my\_str\_cmp()}
+\begin{lstlisting}[style=asm,caption={my\_str\_cmp(): chuyển kết quả strcmp() thành Boolean}]
+0804866c  PUSH [EBP+0x0c]    ; second string
+0804866f  PUSH [EBP+0x08]    ; first string
+08048672  CALL strcmp
+0804867a  TEST EAX,EAX
+0804867c  SETZ AL
+0804867f  MOVZX EAX,AL
+08048683  RET
+\end{lstlisting}
+Cặp lệnh \texttt{TEST EAX,EAX} và \texttt{SETZ AL} biến phép kiểm tra \texttt{strcmp()==0} thành 1 khi bằng nhau, ngược lại là 0. \texttt{MOVZX} mở rộng \texttt{AL} về \texttt{EAX}. Vì vậy, \texttt{hardCode()} gọi \texttt{success\_1()} khi \texttt{EAX != 0}, và gọi \texttt{failed()} khi \texttt{EAX == 0}.
+\subsection{Reconstructed Logic và Input Recovery}
+\begin{lstlisting}[style=cpp,caption={Logic tương đương đã lược giản từ Assembly}]
+int my_str_cmp(const char* a, const char* b) {
+    return strcmp(a, b) == 0;
+}
+// Trong hardCode():
+if (my_str_cmp(input, "Grasp all lose all"))
+    success_1();
+else
+    failed();
+\end{lstlisting}
+\begin{finding}\textbf{Input suy ra (Option 1):} \texttt{Grasp all lose all}. \end{finding}
+\subsection{Verification}
+\Evidence{01_hardcode_terminal.png}{Terminal: Option 1 và kết quả từ chương trình.}{fig:hardterm}
+\Evidence{01_hardcode_ghidra.png}{Ghidra Listing của hardCode() và my\_str\_cmp().}{fig:hardcode}
+
+% -------------------------------------------------------------------
+\clearpage
+\section{Challenge 02 — Number Group}
+\subsection{Problem}
+Phương thức thứ hai yêu cầu nhập \textbf{ba số nguyên} cách nhau bằng dấu cách. Để tìm input, ta phân tích cách nhận ba tham số, điều kiện số thứ nhất, kết quả của \texttt{funny\_func()} và phép toán xác định số thứ ba.
+\subsection{Assembly Evidence — Phân tích chức năng}
+\subsubsection{Hàm numberGroup()}
+\begin{lstlisting}[style=asm,caption={numberGroup(): truyền đối số scanf() theo IA-32}]
+08048715  LEA  EAX,[EBP-0x20] ; &c
+08048718  PUSH EAX
+08048719  LEA  EAX,[EBP-0x1c] ; &b
+0804871c  PUSH EAX
+0804871d  LEA  EAX,[EBP-0x18] ; &a
+08048720  PUSH EAX
+08048721  PUSH 0x08048cd0     ; "%d %d %d"
+08048726  CALL __isoc99_scanf
+0804872e  MOV  [EBP-0x0c],EAX
+08048731  CMP  dword ptr [EBP-0x0c],0x3
+08048735  JZ   LAB_0804873c
+08048737  CALL failed
+\end{lstlisting}
+\texttt{scanf()} nhận \texttt{\"\%d \%d \%d\"} và địa chỉ của ba biến \texttt{a}, \texttt{b}, \texttt{c}. Trình biên dịch đẩy địa chỉ theo thứ tự ngược với khai báo tham số. Thanh ghi \texttt{EAX} sau \texttt{scanf()} là số lượng giá trị được chuyển đổi thành công; \texttt{CMP ...,3} kiểm tra đã đọc đủ ba số hay chưa.
+\subsubsection{Ràng buộc của số thứ nhất}
+\begin{lstlisting}[style=asm,caption={Tính hằng và so sánh a}]
+08048755  MOV   EAX,0x67
+0804875a  MOVSX EAX,AL
+0804875d  AND   EAX,0x0f
+08048760  MOV   [EBP-0x10],EAX
+08048763  MOV   [EBP-0x14],0x5
+0804876a  MOV   EAX,[EBP-0x18]
+0804876d  CMP   EAX,[EBP-0x10]
+08048770  JNZ   LAB_080487bb
+\end{lstlisting}
+Phép toán bit \texttt{0x67 \& 0x0F} giữ bốn bit thấp, cho kết quả \texttt{0x07 = 7}. Nếu \texttt{a != 7}, chương trình nhảy sang nhánh thất bại. Hằng còn lại được gán là 5, dùng cho bước tiếp theo.
+\begin{finding}\textbf{Ràng buộc (1):} \(a=7\). Đồng thời, đặt \(x=5\) và \(y=7\) để giải thích lời gọi hàm phụ.\end{finding}
+\subsubsection{Ràng buộc của số thứ hai}
+\begin{lstlisting}[style=asm,caption={Gọi funny\_func(5,7) và kiểm tra b}]
+08048775  PUSH [EBP-0x10] ; 7 (second arg)
+08048778  PUSH [EBP-0x14] ; 5 (first arg)
+0804877b  CALL funny_func
+08048783  MOV  EDX,EAX
+08048785  MOV  EAX,[EBP-0x1c]
+08048788  CMP  EDX,EAX
+0804878a  JNZ  LAB_080487b4
+\end{lstlisting}
+Do tham số được \texttt{PUSH} từ phải sang trái, lời gọi tương đương \texttt{funny\_func(5,7)}. \texttt{EAX} trả về giá trị tính toán; \texttt{CMP EDX,EAX} buộc \texttt{b} bằng kết quả đó.
+\subsubsection{Hàm funny\_func()}
+\begin{lstlisting}[style=asm,caption={Hai nhánh tính toán của funny\_func()}]
+080485b8  MOV EAX,[EBP+0x08]  ; x
+080485bb  CMP EAX,[EBP+0x0c]  ; y
+080485be  JLE LAB_080485cf   ; x <= y
+; branch x > y:
+080485c0  MOV EAX,[EBP+0x08]
+080485c3  SUB EAX,[EBP+0x0c]
+080485c6  MOV EDX,[EBP+0x0c]
+080485c9  ADD EDX,EDX
+080485cb  ADD EAX,EDX
+080485cd  JMP LAB_080485dc
+; branch x <= y:
+080485cf  MOV EAX,[EBP+0x0c]
+080485d2  SUB EAX,[EBP+0x08]
+080485d5  MOV EDX,[EBP+0x0c]
+080485d8  ADD EDX,EDX
+080485da  ADD EAX,EDX
+080485dc  LEAVE
+080485dd  RET
+\end{lstlisting}
+Nhánh \(x>y\) thực hiện \((x-y)+2y=x+y\). Nhánh \(x\le y\) thực hiện \((y-x)+2y=3y-x\). Mã giả tương đương:
+\begin{lstlisting}[style=cpp,caption={funny\_func() được tái dựng}]
+int funny_func(int x, int y) {
+    if (x > y) return x + y;
+    return 3*y - x;
+}
+\end{lstlisting}
+Với \(x=5\) và \(y=7\), ta đi theo nhánh thứ hai và có \(3\cdot7-5=16\).\par
+\begin{finding}\textbf{Ràng buộc (2):} \(b=\texttt{funny\_func}(5,7)=16\).\end{finding}
+\subsubsection{Ràng buộc của số thứ ba}
+\begin{lstlisting}[style=asm,caption={Tính (a+b)/2 bằng phép chia nguyên có dấu}]
+0804878c  MOV EDX,[EBP-0x18] ; a
+0804878f  MOV EAX,[EBP-0x1c] ; b
+08048792  ADD EAX,EDX       ; a+b
+08048794  MOV EDX,EAX
+08048796  SHR EDX,0x1f
+08048799  ADD EAX,EDX
+0804879b  SAR EAX,0x1
+0804879d  MOV EDX,EAX
+0804879f  MOV EAX,[EBP-0x20] ; c
+080487a2  CMP EDX,EAX
+080487a4  JNZ LAB_080487ad
+080487a6  CALL success_2
+\end{lstlisting}
+Sau \texttt{ADD}, \texttt{EAX=a+b}. Ba lệnh \texttt{SHR}, \texttt{ADD} và \texttt{SAR} thực hiện phép chia nguyên có dấu cho 2, làm tròn về 0. Kết quả được so với \texttt{c}; chỉ khi bằng nhau chương trình gọi \texttt{success\_2()}.
+\begin{finding}\textbf{Ràng buộc (3):} \(c=(a+b)/2=(7+16)/2=11\)\end{finding}
+\subsection{Reconstructed Logic và Input Recovery}
+\begin{lstlisting}[style=cpp,caption={Điều kiện sau khi tái dựng}]
+int a, b, c;
+if (scanf("%d %d %d", &a, &b, &c) != 3) {
+    failed();
+    return; // simplify valid-input control flow
+}
+if (a == (0x67 & 0x0f) &&
+    b == funny_func(5, 7) &&
+    c == (a + b) / 2)
+    success_2();
+else
+    failed();
+\end{lstlisting}
+Từ ba điều kiện, \textbf{bộ số cần nhập là \texttt{7 16 11}}.
+\subsection{Verification}
+\Evidence{02_numbergroup_terminal.png}{Terminal: nhập 7 16 11 trong option 2.}{fig:groupterm}
+\Evidence{02_numbergroup_ghidra.png}{Ghidra Listing: numberGroup(), funny\_func().}{fig:groupcode}
+
+% -------------------------------------------------------------------
+\clearpage
+\section{Challenge 03 — Username / Password}
+\subsection{Problem và quy tắc username của nhóm}
+Phương thức thứ ba biến đổi username để tính giá trị kỳ vọng cho từng byte. Theo yêu cầu dành cho nhóm 3 sinh viên, các MSSV được sắp xếp tăng dần rồi ghép \textbf{ba chữ số cuối}:
+\begin{center}\begin{tabular}{ll}\toprule
+Mã Số Sinh Viên & Ba số cuối \\ \midrule
+25520209 & 209\\25521247 & 247\\25521594 & 594\\\bottomrule
+\end{tabular}\end{center}
+Suy ra username bắt buộc: \textbf{209247594}.
+\subsection{Decompiler Evidence và phân tích thuật toán}
+\subsubsection{Khởi tạo dữ liệu, kiểm tra độ dài}
+\begin{lstlisting}[style=cpp,caption={Các mảng cục bộ và điều kiện đầu vào trong Decompiler}]
+char local_37[9];
+char local_2e[10];
+char local_24[16];
+builtin_strncpy(local_24 + 10, "in1eo", 5);
+// Read username into local_24; password into local_2e
+if (strlen(local_24) == 9 &&
+    strlen(local_24) == strlen(local_2e)) {
+    // start validation
+}
+\end{lstlisting}
+Từ các lệnh truy cập, suy ra \texttt{local\_24} chứa username, \texttt{local\_2e} chứa password và \texttt{local\_37} là mảng key. Hàm \texttt{builtin\_strncpy()} chép năm byte \texttt{in1eo} vào index 10--14 của buffer. Với username gồm 9 ký tự, index 9 chứa byte NUL, còn index 15 được dùng làm vùng tạm trong phép hoán đổi.
+\begin{tcolorbox}[colback=CodeBg,colframe=UITRule,boxrule=.5pt,arc=1mm]
+{\ttfamily\footnotesize
+0..8: [2 0 9 2 4 7 5 9 4] \quad (username)\\
+9: NUL \quad 10..14: [i n 1 e o] \quad 15: temp
+}
+\end{tcolorbox}
+\subsubsection{Tạo mảng key từ username ban đầu}
+\begin{lstlisting}[style=cpp,caption={Vòng lặp sinh local\_37 từ ba vùng ký tự}]
+for (local_10 = 0; (int)local_10 < 9; local_10++) {
+    if ((int)local_10 < 2)
+        local_37[local_10] = local_24[local_10 + 2];
+    else if ((int)local_10 < 4)
+        local_37[local_10] = local_24[local_10 + 5];
+    else
+        local_37[local_10] = local_24[local_10 + 6];
+}
+\end{lstlisting}
+Mảng \texttt{key} được tạo bởi \texttt{username[2..3]}, \texttt{username[7..8]} và năm byte cố định tại index 10--14. Với username \texttt{209247594}: \texttt{key = "92" + "94" + "in1eo" = "9294in1eo"}. Mảng \texttt{key} chứa đúng chín byte được sử dụng khi so sánh, không yêu cầu kết thúc bằng \texttt{\\0}.
+\subsubsection{Bubble Sort}
+\begin{lstlisting}[style=cpp,caption={Hai vòng lặp Bubble Sort trong Decompiler}]
+for (local_10 = 0; (int)local_10 < 8; local_10++) {
+    for (local_14 = 0;
+         local_14 < (int)(8 - local_10); local_14++) {
+        if (local_24[local_14 + 1] < local_24[local_14]) {
+            local_24[0xf] = local_24[local_14];
+            local_24[local_14] = local_24[local_14 + 1];
+            local_24[local_14 + 1] = local_24[0xf];
+        }
+    }
+}
+\end{lstlisting}
+Cấu trúc hai vòng lặp và phép đổi chỗ hai phần tử kề nhau là \textbf{Bubble Sort tăng dần}. Biến \texttt{local\_24[0xF]} (index 15) được dùng như \texttt{temp}. Với dữ liệu toàn chữ số, thứ tự ASCII trùng thứ tự số học, nên \texttt{209247594} được sắp thành \texttt{022445799}.
+\subsubsection{Xác thực password}
+\begin{lstlisting}[style=cpp,caption={Phép kiểm tra từng byte password trong while}]
+local_10 = 0;
+while ((sVar1 = strlen(local_24),
+        local_10 < sVar1 &&
+        (((int)local_37[local_10] +
+          (int)local_24[local_10]) / 2 ==
+         (int)local_2e[local_10]))) {
+    local_10++;
+}
+if (strlen(local_24) == local_10)
+    success_3();
+else
+    failed();
+\end{lstlisting}
+Với mỗi chỉ số \(i\), điều kiện tương đương:
+\[\mathrm{password}[i]=\left\lfloor\frac{\mathrm{ASCII}(key[i])+\mathrm{ASCII}(sorted[i])}{2}\right\rfloor.\]
+Ở đây các mã ASCII đều không âm, nên phép chia nguyên cho 2 giống phép lấy phần nguyên. Vòng lặp dừng ngay khi có vị trí không thỏa mãn. Chỉ khi kiểm tra thành công đủ chín ký tự, biến đếm mới bằng \texttt{strlen(username)} và chương trình gọi \texttt{success\_3()}.
+\subsection{Input Recovery — Tính password}
+\begin{finding}
+\textbf{Username:} \texttt{209247594}\\
+\textbf{Key:} \texttt{9294in1eo}\\
+\textbf{Sorted username:} \texttt{022445799}
+\end{finding}
+\begin{table}[!htbp]\centering\small
+\caption{Tái dựng từng ký tự password từ phép tính ASCII}
+\begin{tabular}{c c c c c}\toprule
+\(i\)&\texttt{key[i]}&\texttt{sorted[i]}&Phép tính (chia nguyên)&\texttt{password[i]}\\\midrule
+0&9&0&\((57+48)/2=52\)&4\\
+1&2&2&\((50+50)/2=50\)&2\\
+2&9&2&\((57+50)/2=53\)&5\\
+3&4&4&\((52+52)/2=52\)&4\\
+4&i&4&\((105+52)/2=78\)&N\\
+5&n&5&\((110+53)/2=81\)&Q\\
+6&1&7&\((49+55)/2=52\)&4\\
+7&e&9&\((101+57)/2=79\)&O\\
+8&o&9&\((111+57)/2=84\)&T\\\bottomrule
+\end{tabular}\end{table}
+\begin{finding}\textbf{Password suy ra (Option 3):} \texttt{4254NQ4OT}.\end{finding}
+\subsection{Code C++ tái dựng}
+Sử dụng chương trình C++ mô phỏng ba thao tác của hàm gốc: (1) tạo mảng \texttt{key}, (2) sắp xếp username, (3) tính password bằng công thức ASCII. Source code đầy đủ đặt tại \texttt{solver.cpp} (Phụ lục~\ref{sec:appendix}).
+\begin{lstlisting}[style=cpp,caption={Code tạo password}]
+// key từ usernameBuffer
+for (int i=0; i<9; ++i) {
+    if (i<2) key[i] = usernameBuffer[i+2];
+    else if (i<4) key[i] = usernameBuffer[i+5];
+    else key[i] = usernameBuffer[i+6];
+}
+// usernameBuffer[0..8] được sort
+for (int i=0; i<9; ++i)
+    password[i] = char((int(key[i]) +
+                        int(usernameBuffer[i])) / 2);
+\end{lstlisting}
+Chạy solver cho output \texttt{4254NQ4OT}; kết quả này là giá trị đã được tính và kiểm tra bằng mã hỗ trợ, còn ảnh terminal thực thi binary được bổ sung ở bước kiểm chứng.
+\subsection{Verification}
+Chọn option 3, nhập username \texttt{209247594} và password \texttt{4254NQ4OT}. 
+\Evidence{03_userpass_terminal.png}{Terminal: thử username/password Team 2 tại option 3.}{fig:passterm}
+\Evidence{03_userpass_ghidra.png}{Ghidra Decompiler: tạo mảng key, Bubble Sort, vòng lặp kiểm tra.}{fig:passcode}
+
+\FloatBarrier
+% -------------------------------------------------------------------
+\section{Tổng hợp kết quả }
+\begin{table}[!htbp]\centering\small
+\caption{Các input được khôi phục từ binary}\begin{tabularx}{\linewidth}{c >{\raggedright\arraybackslash}p{3.1cm} X}\toprule
+Option & Hàm & Input suy ra\\\midrule
+1 & \texttt{hardCode()} & \textbf{Grasp all lose all}\\
+2 & \texttt{numberGroup()} & \textbf{7 16 11}\\
+3 & \texttt{userpass()} & Username: \textbf{209247594}\\ & & Password: \textbf{4254NQ4OT}\\\bottomrule\end{tabularx}\end{table}
+% -------------------------------------------------------------------
+\appendix
+\section{Code C++ khôi phục password - Option 3}\label{sec:appendix}
+\lstinputlisting[style=cpp,caption={solver.cpp Challenge 03}]{solver.cpp}
+\section{Tài liệu tham khảo}
+\begin{enumerate}
+\item\emph{Lab 4 — Kỹ thuật dịch ngược cơ bản}, tài liệu thực hành NT209.
+\item Ghidra, \url{https://ghidra-sre.org/}.
+\item SVUIT, \emph{Template Đồ án Môn học (VN)}, \url{https://github.com/SVUIT/report-templates/tree/main/course-project}. 
+\end{enumerate}
+\end{document}
