@@ -70,7 +70,7 @@ return;
 
 Biểu thức trong lệnh if:
 
-$ (&v2)[i] != (&v2)[i - 1] + i * 2 $
+$(&v2)[i] != (&v2)[i - 1] + i * 2$
 
 - `(&v2)[i]`: Biến hiện tại đang xét, gọi là X
 
