@@ -48,7 +48,7 @@ Chương trình đọc 6 số từ param_1 và gắn vô 6 biến:
     
 ```
 
-Giá trị `v2` < 0xc thì sẽ nổ bom
+Giá trị `v2 < 0xc` thì sẽ nổ bom
 
 ```c
 if ((int)v2 < 0xc) {
@@ -59,7 +59,7 @@ if ((int)v2 < 0xc) {
 Sau đó thì có 1 vòng lặp for để duyệt hết các biến `v3` đến `v7`. Vì các biến `v` được khai báo gần nhau, bắt đầu từ `v2`
 , nên trình decompiler mới dịch theo kiểu `(&v2)[i]`:
 
-```
+```c
 for (i = 1; i < 6; i = i + 1) {
   if ((&v2)[i] != (&v2)[i + -1] + i * 2) {
     explode_bomb();
@@ -68,30 +68,33 @@ for (i = 1; i < 6; i = i + 1) {
 return;
 ```
 
-Biểu thức trong lệnh if:
+Biểu thức trong lệnh `if`:
 
-$(&v2)[i] != (&v2)[i - 1] + i * 2$
+```c
+(&v2)[i] != (&v2)[i - 1] + i * 2
+```
 
-- `(&v2)[i]`: Biến hiện tại đang xét, gọi là X
+- `(&v2)[i]`: Biến hiện tại đang xét, gọi là $X$.
 
-- `(&v2)[i - 1]`: Biến ngay trước biến đang xét, gọi là Y.
+- `(&v2)[i - 1]`: Biến ngay trước biến đang xét, gọi là $Y$.
 
-Dựa vào biểu thức, ta suy ra được điều kiện để bom không nổ: `X == Y + i * 2 `
+Dựa vào biểu thức, ta suy ra được điều kiện để bom không nổ:
 
-Về cơ bản, có nhiều giá trị `v2` vượt qua được điều kiện `(int)v2 < 0xc`, nên bài này có nhiều đáp án. Ta chọn đáp án có `v2` nhỏ nhất vượt điều kiện,
-`v2` = 0xc = 12
+$$X = Y + i \times 2$$
 
-- `v2` = 12
+Về cơ bản, có nhiều giá trị `v2` vượt qua được điều kiện `(int)v2 < 0xc`, nên bài này có nhiều đáp án. Ta chọn đáp án có `v2` nhỏ nhất vượt điều kiện: $v_2 = \text{0xc} = 12$.
 
-- i = 1: `v3` = `v2` + i * 2 = 12 + 1 * 2 = 14
+- $v_2 = 12$
 
-- i = 2: `v4` = `v3` + i * 2 = 14 + 2 * 2 = 18
+- $i = 1$: $v_3 = v_2 + i \times 2 = 12 + 1 \times 2 = 14$
 
-- i = 3: `v5` = `v4` + i * 2 = 18 + 3 * 2 = 24
+- $i = 2$: $v_4 = v_3 + i \times 2 = 14 + 2 \times 2 = 18$
 
-- i = 4: `v6` = `v5` + i * 2 = 24 + 4 * 2 = 32
+- $i = 3$: $v_5 = v_4 + i \times 2 = 18 + 3 \times 2 = 24$
 
-- i = 5: `v7` = `v6` + i * 2 = 32 + 5 * 2 = 42
+- $i = 4$: $v_6 = v_5 + i \times 2 = 24 + 4 \times 2 = 32$
+
+- $i = 5$: $v_7 = v_6 + i \times 2 = 32 + 5 \times 2 = 42$
 
 > Đáp án: 12 14 18 24 32 42
 
@@ -151,13 +154,13 @@ Trước hết, ta cần biết được `QA_MAP._52_4_` có giá trị bao nhi�
 
 ```
 
-Địa chỉ của `QA_MAP` là `0x0804c0e0`, ta cộng thêm 52 (0x34) thì có địa chỉ `0x804C114`:
+Địa chỉ của `QA_MAP` là `0x0804c0e0`, ta cộng thêm 52 (`0x34`) thì có địa chỉ `0x804C114`:
 
 ```asm
 0804c114 0d              undefined1 0Dh                     [52]                              XREF[1]:     phase2:08048bc0(R)  
 ```
 
-Giá trị ở đây là `0xd` = 13 ==> `&(ANSWER[13])`. Tính toán địa chỉ để đến vị trí này: `0x0804c0e0` + 13 * 4  = `0x804C194`.
+Giá trị ở đây là `0xd` = $13 \Rightarrow$ `&(ANSWER[13])`. Tính toán địa chỉ để đến vị trí này: `0x0804c0e0 + 13 * 4 = 0x804C194`.
 
 ```asm
 0804c194 11              undefined1 11h                     [52]          ?  ->  08049811     XREF[1]:     phase2:08048bcd(R)  
@@ -172,7 +175,7 @@ pwndbg> x/s 0x08049811
 0x8049811:	"Qevqrwu"
 ```
 
-Vậy `pcVar1` = "Qevqrwu"
+Vậy `pcVar1 = "Qevqrwu"`
 
 Tìm được `pcVar1`, ta có đoạn kết hàm như sau:
 
@@ -239,40 +242,47 @@ Ta biến đổi 1 chút cho dễ nhìn:
 c = (char)(c - 46) + (char)((c - 46) / 10) * -10 + 48;
 ```
 
-Gọi `(char)(c - 46) + (char)((c - 46) / 10) * -10` là vế trái (VT), ` + 48` là vế phải (VP).
+Gọi `(char)(c - 46) + (char)((c - 46) / 10) * -10` là vế trái ($VT$), `+ 48` là vế phải ($VP$).
 
-Với range của `c` đã cho từ điều kiện if, ta biết được giá trị ASCII của `c` nằm trong đoạn [48, 57].
+Với range của `c` đã cho từ điều kiện `if`, ta biết được giá trị ASCII của `c` nằm trong đoạn $[48, 57]$.
 
-=> `(c - 46)` nằm trong đoạn [2, 11]
+$\Rightarrow c - 46 \in [2, 11]$
 
-Với biểu thức VT, cụm `(c - 46) / 10)` chỉ >= 1 khi `(c - 46) >= 10`, hay `c` >= 56. Có 2 giá trị `c` phù hợp 
-là 56 và 57, hay `'8'` và `'9'`.
+Với biểu thức $VT$, cụm `(c - 46) / 10` chỉ $\ge 1$ khi $c - 46 \ge 10$, hay $c \ge 56$. Có 2 giá trị $c$ phù hợp là $56$ và $57$, hay `'8'` và `'9'`.
 
 Vậy ta đúc kết được như sau:
 
-1. `c` trong đoạn [48, 55]
+1. $c \in [48, 55]$
 
-`(char)((c - 46) / 10) * -10` trả về 0, lúc này VT = `(c - 46) + 0` = `c - 46`
+   `(char)((c - 46) / 10) * -10` trả về $0$, lúc này:
 
-Cộng thêm VP, ta có VT + VP = `c - 46 + 48` = `c + 2`
+   $$VT = (c - 46) + 0 = c - 46$$
 
-=> Khi `c` là kí tự từ '0' đến '7', ta cộng thêm 2 đơn vị cho `c`, lúc này `c` sẽ là kí tự từ '2' đến '9'.
+   Cộng thêm $VP$, ta có:
+
+   $$VT + VP = c - 46 + 48 = c + 2$$
+
+   $\Rightarrow$ Khi `c` là kí tự từ `'0'` đến `'7'`, ta cộng thêm $2$ đơn vị cho `c`, lúc này `c` sẽ là kí tự từ `'2'` đến `'9'`.
 
 <br>
 
-2. `c` trong đoạn [56, 57]
+2. $c \in [56, 57]$
 
-`(char)((c - 46) / 10) * -10` trả về -10, lúc này VT = `(c - 46) - 10` = `c - 56`
+   `(char)((c - 46) / 10) * -10` trả về $-10$, lúc này:
 
-Cộng thêm VP, ta có VT + VP = `c - 56 + 48` = `c - 8`
+   $$VT = (c - 46) - 10 = c - 56$$
 
-=> Khi `c` là kí tự '8' hoặc '9', ta trừ `c` đi 8 đơn vị, `c` sẽ nhận kí tự  '0' hoặc '1' (vòng ngược về đầu chuỗi số).
+   Cộng thêm $VP$, ta có:
+
+   $$VT + VP = c - 56 + 48 = c - 8$$
+
+   $\Rightarrow$ Khi `c` là kí tự `'8'` hoặc `'9'`, ta trừ `c` đi $8$ đơn vị, `c` sẽ nhận kí tự `'0'` hoặc `'1'` (vòng ngược về đầu chuỗi số).
 
 ---
 
 Đây chính là Caesar cipher với bước nhảy là 2:
 
-$ c_encoded = base + (c + 2) % 10 $
+$$c_{\text{encoded}} = \text{base} + (c + 2) \bmod 10$$
 
 Tuy nhiên, chuỗi cần decode lại không có chữ số nào, nên ta bỏ qua nhánh này.
 
@@ -299,7 +309,7 @@ Chuỗi cần decode của chúng ta toàn là chuỗi kí tự alphabet, nên �
 
 Công thức decode từ Caesar cipher trên là:
 
-$ c = base + (c_encoded - base - 2) % 26 $
+$$c = \text{base} + (c_{\text{encoded}} - \text{base} - 2) \bmod 26$$
 
 Script giải:
 
@@ -405,7 +415,7 @@ nhập vào có bằng `local_10` hay không. Nếu không thì nổ bom.
 
 > Đáp án: `<case_index> <local_10_trong_case_tương_ứng>`.
 
-Ở đây ta lấy case có `v2` nhỏ nhất làm đáp án tượng trưng: case 3 với `v2` = 0x73 = 115
+Ở đây ta lấy case có `v2` nhỏ nhất làm đáp án tượng trưng: case 3 với $v_2 = \text{0x73} = 115$
 
 ![3_answer](/Lab05/img/phase3_answer.jpg)
 
@@ -434,7 +444,7 @@ void phase4(char *param_1)
 }
 ```
 
-Phase này cần input gồm 2 con số. Số thứ 2 phải nằm trong đoạn [2, 5], nếu không sẽ dính điều kiện ở `#1` làm nổ bom.
+Phase này cần input gồm 2 con số. Số thứ 2 phải nằm trong đoạn $[2, 5]$, nếu không sẽ dính điều kiện ở `#1` làm nổ bom.
 
 Cuối hàm có phần so sánh input 1 của chúng ta với kết quả trả về của `func4(9,v2)`. Hàm này trông như sau:
 
@@ -493,7 +503,7 @@ pwndbg> p/d $eax
 $1 = 176
 ```
 
-Vậy khi `v2` = 2 thì `v1` = 176.
+Vậy khi $v_2 = 2$ thì $v_1 = 176$.
 
 Chắc chắn là nếu nhập `v2` khác nhau thì ta sẽ cần `v1` khác nhau, nên sẽ có nhiều đáp án.
 
@@ -561,11 +571,11 @@ Ta đọc code assembly của vòng lặp này:
 
 ```
 
-Vì có phép AND với 0xf, nên index của `array.3886` giới hạn từ 0 đến 0xf (15), tức 16 phần tử.
+Vì có phép AND với `0xf`, nên index của `array.3886` giới hạn từ $0$ đến `0xf` ($15$), tức 16 phần tử.
 
 Ta thử đổi kiểu sang `int[16]` thì code sạch hơn hẳn:
 
-```
+```c
 sum = sum + array.3886[(int)param_1[i] & 0xf];
 ```
 
@@ -595,9 +605,9 @@ Tuy nhiên, ta sẽ dựa vào yêu cầu trong file PDF bài tập:
 
 Ta chọn kí tự `A` làm kí tự bắt đầu, sau đó nhóm tính được chuỗi `AAAACC` là chuỗi phù hợp nhất:
 
-- 'A' & 0xf = 0001 => array.3886[1] = 0xA = 10. Có 4 kí tự 'A' => `sum += 10 * 4 = 40` 
+- `'A' & 0xf = 0001` $\Rightarrow$ `array.3886[1] = 0xA = 10`. Có 4 kí tự `'A'` $\Rightarrow$ `sum += 10 * 4` ($= 40$)
 
-- 'C' & 0xf = 0011 = 3 => array.3886[3] = 1. Có 2 kí tự 'C' => `sum += 1 * 2 = 42`.
+- `'C' & 0xf = 0011` ($= 3$) $\Rightarrow$ `array.3886[3] = 1`. Có 2 kí tự `'C'` $\Rightarrow$ `sum += 1 * 2` (tổng $= 42$).
 
 > Đáp án: `AAAACC`
 
@@ -754,9 +764,9 @@ for (i = 0; i < 5; i = i + 1) {
 | node5 | 0x2ed |`0x0804c290` |
 | node6 | 0xeb | `NULL`      |
 
-Thứ tự để không làm nổ bom là: node6 -> node3 -> node1 -> node4 -> node5 -> node2
+Thứ tự để không làm nổ bom là: `node6` $\rightarrow$ `node3` $\rightarrow$ `node1` $\rightarrow$ `node4` $\rightarrow$ `node5` $\rightarrow$ `node2`
 
-Số bước nhảy lần lượt là: 5 -> 2 -> 0 -> 3 -> 4 -> 1
+Số bước nhảy lần lượt là: $5 \rightarrow 2 \rightarrow 0 \rightarrow 3 \rightarrow 4 \rightarrow 1$
 
 Quay lại đoạn code này:
 
@@ -772,9 +782,9 @@ for (i = 0; i < 6; i = i + 1) {
   local_50[i] = local_10; //Lưu vào mảng result.
 }
 ```
-Input từ 1 đến 6 + `j` bắt đầu từ 1 => Dãy giá trị input (sau khi bị trừ với 7) = 6 -> 3 -> 1 -> 4 -> 5 -> 2
+Input từ $1$ đến $6$ + `j` bắt đầu từ $1 \Rightarrow$ Dãy giá trị input (sau khi bị trừ với $7$) $= 6 \rightarrow 3 \rightarrow 1 \rightarrow 4 \rightarrow 5 \rightarrow 2$
 
-Từ việc bị trừ với 7, ta suy ra dãy input cần điền là: 1 -> 4 -> 6 -> 3 -> 2 -> 5
+Từ việc bị trừ với $7$, ta suy ra dãy input cần điền là: $1 \rightarrow 4 \rightarrow 6 \rightarrow 3 \rightarrow 2 \rightarrow 5$
 
 > Đáp án: 1 4 6 3 2 5
 
@@ -890,10 +900,9 @@ do {
 } while (iVar2 != 0);
 ```
 
-Điều đó chứng tỏ nếu muốn ghi vào `0x804cef8`, thì ta cần phải khiến địa chỉ của phép tính `input_strings + num_input_strings * 1000`
-= `0x804cef8`. Vì trình disasm đã đánh số `0x804cef8` là [3000], nên `num_input_strings * 1000` sẽ cần có giá trị 3000.
+Điều đó chứng tỏ nếu muốn ghi vào `0x804cef8`, thì ta cần phải khiến địa chỉ của phép tính `input_strings + num_input_strings * 1000 = 0x804cef8`. Vì trình disasm đã đánh số `0x804cef8` là `[3000]`, nên `num_input_strings * 1000` sẽ cần có giá trị `3000`.
 
-=> `num_input_strings` phải có giá trị = 3.
+$\Rightarrow$ `num_input_strings` phải có giá trị `= 3`.
 
 Thử xem biến `num_input_strings`:
 
@@ -1031,7 +1040,7 @@ undefined4 secret_phase(void)
 
 Hàm này cũng sẽ đọc input từ chúng ta, lần này là 1 con số duy nhất. Ta rút ra được 2 điều quan trọng để gỡ được secret:
 
-- Giá trị nhập vào phải thuộc khoảng [1, 1001];
+- Giá trị nhập vào phải thuộc khoảng $[1, 1001]$;
 
 - `fun7` phải trả về kết quả là 2.
 
@@ -1110,15 +1119,15 @@ int fun7(int *n1,int param_2)
 }
 ```
 
-Mục tiêu là hàm này phải return về giá trị 2. Có 4 nhánh điều kiện ở đây, tương ứng với 4 operations:
+Mục tiêu là hàm này phải return về giá trị `2`. Có 4 nhánh điều kiện ở đây, tương ứng với 4 operations:
 
-1. iVar = -1
+1. $\text{iVar} = -1$
 
-2. iVar *= 2
+2. $\text{iVar} = \text{iVar} \times 2$ (`iVar *= 2`)
 
-3. iVar = 0
+3. $\text{iVar} = 0$
 
-4. iVar = iVar * 2 + 1
+4. $\text{iVar} = \text{iVar} \times 2 + 1$
 
 Đặc điểm của `2.` và `4.` là nó sẽ đệ quy, vậy chắc chắn ở lần đệ quy nào đó thì phải vào nhánh `1.` hoặc `3.` ([base case](https://www.geeksforgeeks.org/dsa/what-is-base-case-in-recursion/)) nhằm:
 
@@ -1128,41 +1137,39 @@ Mục tiêu là hàm này phải return về giá trị 2. Có 4 nhánh điều 
 
 ### Trường hợp đệ quy cuối là `1.`
 
-Giá trị sau return `1.` là -1. Ta thử ghép `2.` với `4.` vào
+Giá trị sau return `1.` là $-1$. Ta thử ghép `2.` với `4.` vào:
 
-2. `iVar` = (-1) * 2 = -2
+- Nhánh `2.`: $\text{iVar} = (-1) \times 2 = -2$
 
-4. `iVar` = (-1) * 2 + 1 = -1
+- Nhánh `4.`: $\text{iVar} = (-1) \times 2 + 1 = -1$
 
-Chắc chắn `iVar` sẽ không thể dương chứ đừng nói đến việc có giá trị 2, dù có đệ quy thêm bao nhiêu lớp nữa. Vì 
-phép nhân 2 của cả 2 phép sẽ nhân đôi giá trị âm vừa có, nhưng phép cộng chỉ cộng đúng 1 đơn vị => Phép cộng không kéo `iVar1` lên dương nổi.
+Chắc chắn `iVar` sẽ không thể dương chứ đừng nói đến việc có giá trị $2$, dù có đệ quy thêm bao nhiêu lớp nữa. Vì phép nhân $2$ của cả 2 phép sẽ nhân đôi giá trị âm vừa có, nhưng phép cộng chỉ cộng đúng $1$ đơn vị $\Rightarrow$ Phép cộng không kéo `iVar1` lên dương nổi.
 
 <br>
 
 ### Trường hợp đệ quy cuối là `3.`
 
-Giá trị sau return `3.` là 0. Ta thử ghép `2.` với `4.` vào:
+Giá trị sau return `3.` là $0$. Ta thử ghép `2.` với `4.` vào:
 
-2. `iVar` = 0 * 2 = 0
+- Nhánh `2.`: $\text{iVar} = 0 \times 2 = 0$
 
-4. `iVar` = 0 * 2 + 1 = 1
+- Nhánh `4.`: $\text{iVar} = 0 \times 2 + 1 = 1$
 
-Vậy đây là hướng tốt nhất, khi giá trị của cả 2 phép trả về không âm. Ta thử nối chuỗi đệ quy để ra kết quả 2:
+Vậy đây là hướng tốt nhất, khi giá trị của cả 2 phép trả về không âm. Ta thử nối chuỗi đệ quy để ra kết quả $2$:
 
-#### Đệ quy: `2.` -> `4.` -> `3.`
+#### Đệ quy: `2.` $\rightarrow$ `4.` $\rightarrow$ `3.`
 
-**Note:** Ta có thể chèn thêm nhiều `2.` ở giữa `4.` và `3.` ở chain trên, miễn là không đụng vào `nullptr`. Vì có chèn bao nhiêu `2.` đi chăng nữa thì
-khi về `4.`, giá trị `iVar` trả về vẫn là 0.
+**Note:** Ta có thể chèn thêm nhiều `2.` ở giữa `4.` và `3.` ở chain trên, miễn là không đụng vào `nullptr`. Vì có chèn bao nhiêu `2.` đi chăng nữa thì khi về `4.`, giá trị `iVar` trả về vẫn là $0$.
 
-#### Đệ quy kết thúc: 
+#### Đệ quy kết thúc:
 
-- `3.` return 0. 
+- `3.` return $0$.
 
-- `4.` set `iVar` = `3.` * 2 + 1 = 0 * 2 + 1 = 1.
+- `4.` set $\text{iVar} = (\text{nhánh } 3) \times 2 + 1 = 0 \times 2 + 1 = 1$.
 
-- `2.` set `iVar` = `4` * 2 = 1 * 2 = 2.
+- `2.` set $\text{iVar} = (\text{nhánh } 4) \times 2 = 1 \times 2 = 2$.
 
-Vậy solution chain của ta là `2.` -> `4.` -> `3.`.
+Vậy solution chain của ta là `2.` $\rightarrow$ `4.` $\rightarrow$ `3.`.
 
 ---
 
@@ -1191,7 +1198,7 @@ else { // Input lớn hơn node;
 }
 ```
 
-Nhắc lại, chain tìm được là `2.` -> `4.` -> `3.`.
+Nhắc lại, chain tìm được là `2.` $\rightarrow$ `4.` $\rightarrow$ `3.`.
 
 ### Gọi hàm từ `secret_phase`, nhảy vào `2.`
 
@@ -1244,7 +1251,7 @@ Lời gọi hàm trong nhánh này như sau:
 iVar1 = fun7(n1[2],param_2) // right
 ```
 
-==> `iVar1 = fun7(0x0804c260,param_2);`.
+$\Rightarrow$ `iVar1 = fun7(0x0804c260, param_2);`.
 
 ### `fun7(0x0804c260,param_2);`, nhảy vào `3.`
 
@@ -1282,9 +1289,9 @@ Vậy input = `0x16`, hay 22 ở hệ thập phân.
 
 ### Kiểm tra điều kiện:
 
-- `2.`: `0x16` < `0x24`, thỏa.
+- `2.`: $\text{0x16} < \text{0x24}$, thỏa.
 
-- `4`: `0x16` > `0x8`, thỏa.
+- `4.`: $\text{0x16} > \text{0x8}$, thỏa.
 
 > Đáp án: 22
 
