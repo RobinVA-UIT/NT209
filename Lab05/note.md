@@ -1,6 +1,40 @@
 # Phase 1
 
-Đọc 6 số từ param_1 và gắn vô 6 biến
+```c
+
+void phase1(char *input)
+
+{
+  int v2;
+  int *v3;
+  undefined1 v4 [4];
+  undefined1 v5 [4];
+  undefined1 v6 [4];
+  undefined1 v7 [4];
+  undefined4 local_18;
+  int local_14;
+  int i;
+  
+  local_14 = __isoc99_sscanf(input,"%d %d %d %d %d %d",&v2,&v3,v4,v5,v6,v7);
+  if (local_14 != 6) {
+     explode_bomb();
+  }
+  local_18 = 0xb;
+  if (v2 < 0xc) {
+     explode_bomb();
+  }
+  for (i = 1; i < 6; i = i + 1) {
+     if ((&v2)[i] != (&v2)[i + -1] + i * 2) {
+        explode_bomb();
+     }
+  }
+  return;
+}
+
+
+```
+
+Chương trình đọc 6 số từ param_1 và gắn vô 6 biến:
 
 ```c
 	int local_14;
