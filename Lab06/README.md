@@ -70,7 +70,7 @@ p.interactive();
 
 ### Kết quả khai thác
 
-![lvl0](/Lab06/lvl0.jpg)
+![lvl0](/Lab06/img/lvl0.jpg)
 
 <br>
 
@@ -98,7 +98,7 @@ void fizz(int param_1)
 
 `Cookie` của MSSV 25521594 có giá trị là `0x7d4fc878`
 
-![makecookie](/Lab06/makecookie.jpg)
+![makecookie](/Lab06/img/makecookie.jpg)
 
 Ta cần chuyển luồng điều khiển đến hàm `fizz`, đồng thời cần phải truyền tham số cho hàm này -  giá trị của `cookie`.
 
@@ -176,7 +176,7 @@ p.interactive()
 
 ### Kết quả khai thác
 
-![lvl1](/Lab06/lvl1.jpg)
+![lvl1](/Lab06/img/lvl1.jpg)
 
 <br>
 
@@ -202,14 +202,14 @@ void bang(void)
 
 `global_value` là 1 biến toàn cục 4 bytes, giá trị 0, có địa chỉ là `0x804a1160`:
 
-![global_value](/Lab06/symbol_global.jpg)
+![global_value](/Lab06/img/symbol_global.jpg)
 
 Nhiệm vụ của ta là thay đổi giá trị của `global_value` thành `cookie`. 
 
 Tài liệu hướng dẫn thực hành có đề cập đến việc chèn bytecode lên stack/vùng nhớ, rồi cho return đến địa chỉ mà ta đã chèn 
 bytecode. Tuy nhiên, `checksec` lại báo NX enabled, nên ta không thể dùng đến cách này.
 
-![checksec](/Lab06/checksec.jpg)
+![checksec](/Lab06/img/checksec.jpg)
 
 Ta sẽ tận dụng luôn hàm `Gets` có sẵn trong `bufbomb` để hiện thực hóa mục tiêu.
 
@@ -253,7 +253,7 @@ p.interactive()
 
 ### Kết quả khai thác
 
-![lvl2](/Lab06/lvl2.jpg)
+![lvl2](/Lab06/img/lvl2.jpg)
 
 <br>
 
@@ -426,4 +426,4 @@ print(p.recvall(timeout=3).decode(errors='ignore'))
 
 ### Kết quả khai thác
 
-![lvl3](/Lab06/lvl3.jpg)
+![lvl3](/Lab06/img/lvl3.jpg)
